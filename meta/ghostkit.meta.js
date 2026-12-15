@@ -8,3 +8,9 @@
 // @description  Extras for the BotGhost dashboard: run_if, message variables, more filters, a JSON editor for object variables, and a friendlier Module Maker.
 // @match        https://dashboard.botghost.com/*
 // @run-at       document-start
+// @grant        none
+// @homepageURL  https://github.com/Mocha1530/ghostKit
+// @supportURL   https://github.com/Mocha1530/ghostKit/issues
+// @updateURL    https://github.com/Mocha1530/ghostKit/releases/latest/download/ghostkit.user.js
+// @downloadURL  https://github.com/Mocha1530/ghostKit/releases/latest/download/ghostkit.user.js
+// ==/UserScript==
