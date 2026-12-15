@@ -1,0 +1,109 @@
+# Changelog
+
+## 1.0.0
+
+_First stable version. The Module Maker and builder features from 0.3 to 0.13 are treated as the 1.0 feature set; the script behaves the same as 0.13.0._
+
+- **Source split into modules.** `src/` now holds plain JavaScript modules, bundled by esbuild into the single userscript. No behavior changes.
+- **GitHub Actions.** A build check runs on every push and pull request. Pushing a `v*` tag builds and publishes a GitHub Release with the minified `ghostkit.user.js` and a readable (unminified) `ghostkit.readable.user.js`.
+- **Auto update.** The header now has `@updateURL`, `@downloadURL`, `@homepageURL` and `@supportURL`, pointing at the latest release.
+- The version in the header is read from `package.json`.
+
+## 0.13.0
+
+_Part settings are faster: a part's box is rebuilt only when that part (or an on/off or choice part its condition can use) changes, not every box on any change; idle passes do nothing when the part list hasn't changed; changes show up in the same frame as the dashboard's own redraw; the on/off and platform switches react at once; the list of the module's other lists is looked up once every few seconds instead of on every rebuild._
+
+_Part settings redesigned: Key / Label rows for options (add, move up/down, remove; a half-filled row is kept until it is complete), a Ready / Needs… status, pill buttons and segmented switches instead of checkboxes, a sentence-style condition ("Show this part [Mode] when it is [Easy] [Hard]"), optional settings folded away with a count of how many are set. Amounts has no starting value (the dashboard drops it), so there is no box for it._
+
+_The on/off choices in the part settings are pill buttons (a ticked pill is filled blue), because the dashboard hides native checkboxes and you couldn't see what was selected._
+
+- **Module Maker: settings under every group part.** Each part of a list-of-cards / table field gets a small box under its name and kind, written through the editor's own state so the dashboard's Save sends it:
+  - **Needed to save** (shown straight away, red when missing): the **options** of Choices, Triggers, One choice and One choice (list) (one per line, `id: Label` or just `Label`, up to 25); the **list** a "One of another list" part picks from (suggests the module's other lists); the **platform** (Twitch or YouTube) of Streamer or channel.
+  - **More settings** (folded): **Show this part only when** an on/off or choice part is set to one or more values (`when`); **Starts as** for text, lines, number, a wait, time of day, on/off, one choice and choices; smallest and largest for numbers and waits (seconds); the **most** for roles, channels, members, reactions, choices, triggers, and the longest for text and lines; channel types for Channel and Channels; ping roles; fill the next free number; the part of the other list to show for a card part.
+  - Turn it off with `partSettings: false` in `FEATURES`.
+
+## 0.12.0
+
+- **Module Maker: "Advanced message" block.** The block list now has a second message block right after Message, in the same group (Words). Message uses the older `embed` editor, which only lets you set up a legacy message; Advanced message uses the `message` editor, which does both. The dashboard already ships this block but keeps it hidden, so ghostKit just un-hides it and renames it the first time the dashboard filters the list (the filter hook removes itself straight after). It shows up in the "add a block" screens and in a block's Block dropdown. Turn it off with `advancedMessage: false` in `FEATURES`.
+- **Module Maker: the other hidden blocks are shown too**, each in its own group next to its relatives: Pick several channels, Pick a voice channel and Pick a category (Discord, after Pick a channel); Pick several roles (after Pick a role); Pick several members (after Pick a member); Write a message (Words, after Short text); Times of day, Days of the week and Dates (Numbers, after Time of day / A date). The dashboard uses all of these in its own modules; ghostKit just stops hiding them. I couldn't check that the server saves every one of them from a custom module.
+- **Module Maker: every part kind is selectable.** A group's part kind picker offered 6 kinds and showed a hidden one only for a part that already had it. It now lists all 22 the dashboard accepts: the 6 plus Roles, Lines, Amounts, Channels, Reactions, Members, One choice, One choice (list), Choices, A wait, Time of day, Date and time, Triggers, Message, One of another list, Streamer or channel. Note: the part editor has no boxes for the extra settings some kinds need (the options of One choice / Choices / Triggers, the list for One of another list, the platform for Streamer or channel), so those kinds may be refused on save. Turn it off with `partKinds: false` in `FEATURES`.
+
+## 0.11.0
+
+_Debugging: `ghostKitStats()` in the browser console shows how much time ghostKit's own passes have taken (`ghostKitStats(true)` also resets it)._
+
+_JSON editor: the box now disappears in the same frame when the variable type is switched away from object (the grace period only applies to passing re-renders)._
+
+_JSON editor: reads the variable from React's shared update queue instead of the fiber copy it happened to reach. That copy can be one render behind, which made the count flip between two values and kept the box busy rewriting itself (slow Add/Remove, flicker) inside the builder._
+
+_JSON editor: the property count is centred beside Add property; large objects (hundreds of properties) are cheaper to follow (the box only re-reads the variable when it changes, and the Add property button is found without scanning every row); the box is found anywhere on the page and put back in the same frame if the dashboard re-creates its fields (the Data Storage tab inside the builder), keeping any unapplied text._
+
+- **JSON editor for object variables.** In the Data Storage variable editor, object variables get a JSON box under the starting properties: `{ "key": "value" }`. Values can be text, numbers or true/false and are stored as text; nested objects and lists are refused. Same limits as the dashboard (100 properties, keys cleaned up the same way). Apply JSON writes into the editor's own state, so the dashboard's Save works as usual. The box follows the dashboard's fields until you edit it; Reset reloads from the fields. A small gray count of the properties sits beside Add property. The dashboard's Add property button stops at 100 on screen only (saving and storing more works fine), so past 100 ghostKit adds the row itself, and the JSON box accepts up to 1,000 properties (BotGhost's own limit of 1,000 starting entries). Collections of objects are left alone: the dashboard's own JSON button already covers them.
+
+## 0.10.0
+
+_Delete buttons for Else blocks are added and removed in the same frame as the dashboard's own render (no flash of two buttons), and the desktop row sits inside Block options with the dashboard's spacing._
+
+- **Loop-back:** an Else (or If) branch can no longer connect straight back to the comparison block it belongs to. Looping back to a block further up still works.
+- **Else blocks can be deleted.** The Delete Block button now shows for Else blocks (built from the dashboard's own markup: the "Delete block" row under Block options on desktop, the footer button in the mobile sheet, and the round red trash button on the mobile canvas), and the Delete key works on a selected Else. Deleting goes through the dashboard's own delete routine, so connections, the confirmation prompt and undo behave as for any other block. A comparison block without an Else is valid; the dashboard's saver already handles it.
+
+## 0.9.0
+- **Loop-back connections.** You can now connect a block's output to a block that comes before it, so the flow loops. It still refuses to connect a block to itself.
+- The builder's own handler stays in charge. When it refuses a connection, the addon checks that the target is somewhere before the source, that the source's output is free (one connection out of a block, or out of each success/error handle), that the target is a normal action or condition block (not a form) and that the builder is editable, and then adds the connection the same way the builder does.
+- Turn it off with `loopBack: false` in `FEATURES` at the top of the script.
+
+## 0.8.0
+- **Removed the redirect patch** (added in 0.5.0, reworked in 0.6.x) now that the run-time hook from 0.7.0 does the job reliably. This takes out the code that fetched and rewrote the dashboard's checker file, the `@grant unsafeWindow` and in-page injection, the synchronous request at page start, the automatic page reload, and the amber "4-filter check is still on" note. The header is back to `@grant none`.
+- The hook is now the only mechanism: it drops the "Only 4 filters are read" problem when the checker reports it. Nothing about the filter editor or the 8-filter limit changed.
+- `mhRunIf.check()` now only returns `{ hook: { on, skipped } }`. `live`, `state`, `at` and the rest no longer exist.
+
+## 0.7.0
+- **Reliable fix for the "Only 4 filters are read" block.** The script no longer depends on beating the dashboard to its checker file. It now hooks `push()` at run time and drops that one problem when the checker reports it, so it works whenever the script starts, even after the dashboard has loaded. Other problems are untouched.
+- The redirect patch from 0.5.0 is still there as a second layer. The automatic page reload and the amber "4-filter check is still on" note are off while the hook is active.
+- `mhRunIf.check()` shows `hook: { on, skipped }`; `skipped` counts how many times the problem was dropped.
+
+## 0.6.1
+- Starting before the dashboard loads its checker file is a race, and Firefox sometimes loses it. If the patch turns out ignored right after a page opens (nothing edited yet, not in the builder), the page now reloads itself, at most twice per tab, until it wins.
+
+## 0.6.0
+- **Starts early on Firefox.** The script now declares `@grant unsafeWindow` instead of `@grant none`. Tampermonkey starts a granted script at the very beginning of the page, while a `@grant none` script was starting after the page had begun loading (which made the filter-check patch get ignored). The early part only injects the script's own code into the page, where it runs exactly as before. If the page refuses inline scripts, it runs in the manager's sandbox instead, without the filter-check patch.
+
+## 0.5.3
+- `mhRunIf.check()` now also reports `sync` (whether the patch was applied at the very start of the page, or why not), `boot` (what the page looked like when the script started) and `remembered` (the chunk it has verified). Diagnostics only; nothing else changed.
+
+## 0.5.2
+- Fixed the filter Field box showing "You have no collections of objects yet": the script found the dashboard's "Pick a field" component by its minified export name, which changes between dashboard builds. It now finds it by what the component does (same for the variable field), and falls back to a plain box if it can't.
+- The patch check now confirms the patch with a marker in the patched copy instead of comparing modules, and runs on every dashboard page, not only after opening a block.
+- `mhRunIf.check()` now also shows `at` (whether the patch went in `early` or `late`), `supports` (whether the browser supports import maps) and `scriptsBefore` (how many dashboard scripts had loaded first), to help find why a patch is ignored.
+
+## 0.5.1
+- Fixed the "is the patch really working" check. `mhRunIf.check()` could report `live: false` even when the patch was active. It now checks by itself and retries for a few seconds after page load.
+
+## 0.5.0
+- **Lifts the dashboard's "Only 4 filters are read" check to 8**, so blocks with 5 to 8 filters can be saved. It serves a patched copy of the dashboard's checker file through an import map, so the script now runs at `document-start`.
+- Remembers a checker file it has already verified, so the patch applies from the start of later page loads. After a dashboard update, the first load may need one reload.
+- If anything fails, nothing is changed. The filter editor shows a note when the check is still active.
+- Waits for the patch before loading the dashboard's own field components, so the two don't conflict.
+
+## 0.4.1
+- The "Fix a filter" badge only shows while one of your filters is really incomplete.
+- Matched the dashboard's sizes: 32px buttons with 12px text, a 28px remove button, and its gray note colour.
+- Plus icon on Add buttons and trash icon on remove buttons (filters and Run if). The Run if card icon has explicit dimensions so it can't render oversized.
+- The "Is empty or…" note appears only once there is a filter.
+- The filter Field box uses the dashboard's "Pick a field" dropdown, filled from the chosen collection's fields, with a text box as fallback.
+
+## 0.4.0
+- **Up to 8 filters in "Only rows where"** on Look up in a table, with an "N of 8" counter. The limit comes from the dashboard's matching code. The dashboard's own editor cut the list back to 4 on every edit, so the addon replaces it.
+- The "A collection of objects" typed-field editor (Collection, Key field, Value field) is switched off, because the server only accepts data storage references. The code stays behind a flag.
+
+## 0.3.1
+- "Add a condition" is grayed and disabled at the maximum instead of disappearing.
+- "Remove all" asks for a red confirmation first.
+- Applying `[]` in the JSON editor switches Run if off.
+
+## 0.3.0
+- **Run if editor** (`run_if`) in Block options: a switch, up to 10 conditions (`has a value`, `is empty or false`, `is one of`, `is not one of`) and an "Edit as JSON" view. It sits under the Label card, and skipped block types show nothing.
+- **Message variable text box** on Send or Edit a Message with "From your website": type a variable instead of only picking one.
+- **Dashboard-native fields:** the `{ } Variables` pill on labelled fields, the inner `{ }` button on unlabelled ones, and the dashboard's own `{` autocomplete. Plain inputs are used if the dashboard's components can't be loaded.
+- Reads builder state from the page and saves through the dashboard's own save path.
+- GPL-3.0-or-later licence and a pixel-ghost icon. Renamed from "BotGhost Addon" to "BotGhost Addons", and later to ghostKit.

@@ -1,0 +1,75 @@
+import { FEATURES } from './config.js';
+import { dash, loadDash } from './dashField.js';
+import { findBuilder, selectedNode } from './react.js';
+import { elseTick } from '../features/elseDelete.js';
+import { FL, filtersTick, flRemove } from '../features/filters.js';
+import { jsonTick } from '../features/jsonEditor.js';
+import { lookupTick } from '../features/lookup.js';
+import { loopTick } from '../features/loopBack.js';
+import { MV, msgVarTick } from '../features/msgVar.js';
+import { RI, destroyCard, runIfTick } from '../features/runIf.js';
+import { partsTick } from '../moduleMaker/partSettings.js';
+
+  // Time spent in ghostKit's own passes, readable from the console (ghostKitStats()) to tell whether a slowdown is ours.
+export const STATS = {};
+
+export function timed(name, fn) {
+    const t0 = performance.now();
+    try { fn(); } finally {
+      const d = performance.now() - t0;
+      const st = STATS[name] || (STATS[name] = { calls: 0, ms: 0, max: 0 });
+      st.calls++; st.ms += d; if (d > st.max) st.max = d;
+    }
+  }
+
+export function tickAll() {
+    if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+    try { timed('tick.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
+    try { timed('tick.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
+    try { timed('tick.loop', loopTick); } catch (err) { console.warn('[ghostKit] loop connections', err); }
+    const props = document.getElementById('command-builder-properties');
+    if (!props) {
+      if (RI.card) destroyCard();
+      if (MV.field) { MV.field.destroy(); MV.field = null; }
+      if (FL.box) flRemove();
+      return;
+    }
+    if (dash.status === 'idle') loadDash();
+    const b = findBuilder();
+    if (!b) return;
+    const node = selectedNode(b);
+    const grid = props.querySelector('[role="group"][aria-label="Block options"] .grid');
+    try { runIfTick(b, node, grid); } catch (err) { console.warn('[ghostKit] Run if', err); }
+    try { msgVarTick(b, node, props); } catch (err) { console.warn('[ghostKit] message variable', err); }
+    if (FEATURES.lookupReference) {
+      try { lookupTick(b, node, props); } catch (err) { console.warn('[ghostKit] lookup table', err); }
+    } else {
+      const old = props.querySelector('[data-mh-lookup]');
+      if (old) old.remove();
+    }
+    try { filtersTick(b, node, props); } catch (err) { console.warn('[ghostKit] lookup filters', err); }
+  }
+
+  // React to page changes right away instead of waiting for the timer.
+export let pending = 0;
+
+export function schedule() {
+    if (pending) return;
+    pending = setTimeout(() => { pending = 0; tickAll(); }, 30);
+  }
+
+export function boot() {
+    // Delete buttons for Else blocks are kept in step with the dashboard's own render before the browser paints.
+    let inFast = false;
+    new MutationObserver(() => {
+      if (inFast) return;
+      inFast = true;
+      try { timed('fast.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
+      try { timed('fast.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
+      if (FEATURES.partSettings !== false) { try { timed('fast.parts', partsTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+      inFast = false;
+    }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    setInterval(tickAll, 500);
+    tickAll();
+  }

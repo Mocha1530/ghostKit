@@ -1,0 +1,17 @@
+{
+  "name": "ghostkit",
+  "version": "1.0.0",
+  "description": "Userscript with extras for the BotGhost dashboard",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "Mocha",
+  "repository": "github:Mocha1530/ghostKit",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

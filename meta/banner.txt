@@ -1,0 +1,31 @@
+
+/*
+ * ghostKit
+ * Copyright (C) 2026 Mocha
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/*
+ * run_if lives on a block's data object: node.data.data.run_if
+ * It is a list (max 10) of conditions; the block only runs when ALL of them hold.
+ *   { value: X }                  X has a value (not empty / false / no / off / 0 / disabled / null / undefined)
+ *   { value: X, off: true }       X is empty or false
+ *   { value: X, is: "a,b" }       X equals one of the comma separated items (trimmed, case-insensitive)
+ *   { value: X, is_not: "a,b" }   X equals none of them
+ * X can be plain text or a variable such as {BGVAR_welcome.on}.
+ *
+ * The builder serializes the whole block graph on save, so changing the block data is enough:
+ * no network patching is needed here.
+ */
