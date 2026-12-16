@@ -375,3 +375,76 @@ export function partsTick() {
     // a skipped (focused) panel is revisited on the next pass
     PXC.parts = skipped ? null : parts; PXC.n = inputs.length;
   }
+
+  // ---- group settings (experimental) ----
+  // The built-in modules' group fields accept more than the Module Maker offers: noun (what a row is called),
+  // unique_part (one part that must differ between rows) and id_key (a part that names the row). The Module
+  // Maker already has controls for the row limits and full width, so those are not repeated here.
+export const GX = { sig: '' };
+export const GX_NOUN = /^[a-z][a-z ]{0,22}[a-z]$|^[a-z]$/;
+export const GX_UNIQUE_KINDS = ['text', 'number', 'channel', 'role', 'select'];
+
+export function groupBuild(row, ctx, cls) {
+    const field = ctx.field;
+    const parts = ctx.parts;
+    const set = (patch) => {
+      const c = partsCtx(row);
+      if (!c) return;
+      const clean = {};
+      Object.keys(patch).forEach((k) => { clean[k] = patch[k]; });
+      c.set(clean);
+    };
+    const noun = Array.isArray(field.noun) ? field.noun : ['', ''];
+    const nounInput = (i, label, ph) => pxEl('label', { class: 'gk-f' }, [pxEl('span', { text: label }), pxEl('input', { type: 'text', class: cls, 'data-gk-noun': String(i), value: noun[i] || '', placeholder: ph, maxlength: '24', style: 'width:100%;', onchange: (e) => {
+      const read = (j) => {
+        const el = e.target.closest('[data-gk-group]').querySelector(`[data-gk-noun="${j}"]`);
+        return el ? el.value.toLowerCase().replace(/\s+/g, ' ').trim() : '';
+      };
+      const n = [read(0), read(1)];
+      e.target.classList.remove('gk-bad');
+      if (!n[0] && !n[1]) { set({ noun: undefined }); return; }
+      if (GX_NOUN.test(n[0]) && GX_NOUN.test(n[1])) set({ noun: n });
+      else if (!n[0] || !n[1]) return;
+      else e.target.classList.add('gk-bad');
+    } })]);
+    const sel = (label, key, kinds, hint) => {
+      const opts = [['', 'None']].concat(parts.filter((q) => q.key && kinds.includes(q.kind)).map((q) => [q.key, q.label || q.key]));
+      const s2 = pxEl('select', { class: cls, style: 'width:100%;', onchange: (e) => set({ [key]: e.target.value || undefined }) }, opts.map(([v, t]) => pxEl('option', { value: v, text: t })));
+      s2.value = field[key] || '';
+      return pxEl('label', { class: 'gk-f' }, [pxEl('span', { text: label }), s2, hint ? pxEl('p', { class: 'gk-hint', text: hint }) : null]);
+    };
+    return pxEl('div', { class: 'gk-box', style: 'margin-top:12px;' }, [
+      pxEl('div', { class: 'gk-top' }, [pxEl('div', { class: 'gk-title' }, ['Rows ', pxEl('span', { class: 'gk-kind', text: 'ghostKit, experimental' })])]),
+      pxEl('div', { class: 'gk-sec' }, [
+        pxEl('div', { class: 'gk-h', text: 'What a row is called' }),
+        pxEl('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:8px;' }, [nounInput(0, 'One', 'like reward'), nounInput(1, 'Many', 'like rewards')]),
+        pxEl('p', { class: 'gk-hint', text: 'Lower case letters and spaces only, up to 24. Used in "Add a ..." and the row count.' }),
+      ]),
+      pxEl('div', { class: 'gk-sec' }, [
+        pxEl('div', { class: 'gk-h', text: 'Parts that identify a row' }),
+        sel('No two rows can share', 'unique_part', GX_UNIQUE_KINDS, 'Words, number, channel, role or one choice (list) parts.'),
+        sel('Name a row by', 'id_key', ['text', 'number', 'channel', 'role', 'select', 'choice'], 'Another part, shown to name the row.'),
+      ]),
+    ]);
+  }
+
+export function groupTick() {
+    const first = document.getElementById('mm-part-name-0');
+    if (!first) { GX.sig = ''; return; }
+    const row0 = first.parentElement && first.parentElement.parentElement;
+    const ctx = row0 && partsCtx(row0);
+    const host = row0 && row0.parentElement;
+    if (!ctx || !host) return;
+    const f = ctx.field;
+    const sig = JSON.stringify([f.noun, f.unique_part, f.id_key, ctx.parts.map((q) => `${q.key}|${q.kind}|${q.label}`)]);
+    const old = host.parentElement && host.parentElement.querySelector(':scope > [data-gk-group]');
+    if (old && GX.sig === sig) return;
+    const ae = document.activeElement;
+    if (old && ae && old.contains(ae) && ae.tagName === 'INPUT') return;
+    pxStyle();
+    const cls = first.className.replace(/(^|\s)flex-1(?=\s|$)/g, ' ').replace(/(^|\s)!border-\[#ed4245\]\/70(?=\s|$)/g, ' ').replace(/(^|\s)min-w-0(?=\s|$)/g, ' ').replace(/h-\[32px\]/g, 'h-[34px]');
+    const box = groupBuild(row0, ctx, cls);
+    box.setAttribute('data-gk-group', '');
+    GX.sig = sig;
+    if (old) old.replaceWith(box); else host.after(box);
+  }

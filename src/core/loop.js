@@ -8,7 +8,8 @@ import { lookupTick } from '../features/lookup.js';
 import { loopTick } from '../features/loopBack.js';
 import { MV, msgVarTick } from '../features/msgVar.js';
 import { RI, destroyCard, runIfTick } from '../features/runIf.js';
-import { partsTick } from '../moduleMaker/partSettings.js';
+import { fieldToolsTick } from '../moduleMaker/fieldTools.js';
+import { groupTick, partsTick } from '../moduleMaker/partSettings.js';
 
   // Time spent in ghostKit's own passes, readable from the console (ghostKitStats()) to tell whether a slowdown is ours.
 export const STATS = {};
@@ -23,7 +24,8 @@ export function timed(name, fn) {
   }
 
 export function tickAll() {
-    if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+    if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); if (FEATURES.groupSettings !== false) timed('tick.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+    if (FEATURES.fieldTools !== false) { try { timed('tick.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
     try { timed('tick.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
     try { timed('tick.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
     try { timed('tick.loop', loopTick); } catch (err) { console.warn('[ghostKit] loop connections', err); }
@@ -66,7 +68,8 @@ export function boot() {
       inFast = true;
       try { timed('fast.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
       try { timed('fast.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
-      if (FEATURES.partSettings !== false) { try { timed('fast.parts', partsTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+      if (FEATURES.partSettings !== false) { try { timed('fast.parts', partsTick); if (FEATURES.groupSettings !== false) timed('fast.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
+      if (FEATURES.fieldTools !== false) { try { timed('fast.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
       inFast = false;
     }).observe(document.body, { childList: true, subtree: true });
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

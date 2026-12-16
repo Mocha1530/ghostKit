@@ -13,6 +13,10 @@ export const FEATURES = {
     partKinds: true,
     // Module Maker: a settings box under each group part (options, platform, list, when, limits, starting value).
     partSettings: true,
+    // Module Maker: a Rows box under the parts of a group (names for a row, row limits, unique and naming parts, full width). Experimental.
+    groupSettings: true,
+    // Module Maker: a "has a card where" Show when option for lists, and Duplicate with {{number}} / {{$index}} placeholders. Experimental.
+    fieldTools: true,
     // The server only accepts data storage references for the collection, so the typed Collection / Key field /
     // Value field boxes are switched off for now. The code stays in case that changes.
     lookupReference: false,

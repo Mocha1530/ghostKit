@@ -10,6 +10,16 @@ Extra controls for the [BotGhost](https://botghost.com) **command builder** and 
 
 Every part of a group field gets a settings box: the options for Choices / Triggers / One choice, the list for "One of another list", the platform for Streamer or channel, plus "show only when", limits and a starting value. `partSettings: false` in `FEATURES` turns it off.
 
+## Module Maker: group rows (experimental)
+Under the parts of a group there is a **Rows** box: what one row is called, a part no two rows can share, and a part that names the row. These come from the built-in modules, so the server might ignore them on a custom module; save and reload to check.
+
+## Module Maker: panels for admins (experimental)
+Two tools for letting admins create their own panels, each with its own settings:
+- **Show when: "has a card where"**. For a list setting, a rule that waits for a row with a given value (for example a `slot` number part).
+- **Duplicate with placeholders**. Copies a setting several times right below the original, with `{{number}}` (the original is 1, copies get 2, 3 ...) and `{{index}}` (always one less than the number: with the original as 1, it is 0 and copies get 1, 2 ...) filled in per copy.
+
+Together: a list "Panels" where admins add a row, and one set of settings per slot that shows only while that slot has a row. The server might ignore the new rule on a custom module; save and reload to check. `fieldTools: false` in `FEATURES` turns both off.
+
 ## Module Maker: Advanced message block
 
 The Module Maker's block list gets an **Advanced message** block right after Message. Message is the older embed editor (legacy messages only); Advanced message is the editor that does both. The dashboard has it built in but hidden; ghostKit shows it. Switch off with `advancedMessage: false` in `FEATURES`. The other hidden blocks (channels, voice, category, roles, members, Write a message, times, days, dates) are shown in their own groups, and a group's part kind picker lists every kind the dashboard accepts (`partKinds: false` turns that off).

@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0
+
+_Module Maker: two experimental tools for settings, made for an admin-side "create your own panels" layout (a list where admins add a panel, and each panel's own settings appear only once it exists). Whether the server keeps the new rule on a custom module is not confirmed yet, so check after saving and reload._
+
+- **Show when: "has a card where".** For a list (group) setting, the rule's "how" menu gains "has a card where (ghostKit)". Pick a part of the list and a value: the setting shows while any row has that part set to that value. The dashboard already knows this rule (the built-in Sticky module uses it) but hides it. A number part set to "fills itself with the next free number" gives each row its own number to wait for.
+- **Duplicate with placeholders.** A new button under the setting's own Duplicate. It asks how many copies and what the original's number is, then fills `{{number}}` (the original is 1, copies get 2, 3 …) and `{{index}}` (always one less than the number: with the original as 1, it is 0 and copies get 1, 2 …) in the id, variable, name, help text, starting value, text, link and the values of its Show when rules. Copies go right below the original, in the same section or box, counting on from the original. A setting that has its own new variable gets a new variable per copy. Ids and variables that clash are refused.
+- Switch it off with `fieldTools: false` in `FEATURES`.
+
+## 1.1.0
+
+_Module Maker: a **Rows** box under the parts of a group (experimental). Found by reading the bundles: the built-in modules' group fields accept more than the Module Maker lets you set. Whether the server keeps these on a custom module is not confirmed yet, so check after saving and reload. The fewest/most rows and full width are not repeated here, because the Module Maker already has them._
+
+- **What a row is called** (`noun`): one and many, lower case letters and spaces, up to 24. The Module Maker's own preview already uses it ("Add a reward").
+- **No two rows can share** (`unique_part`): pick a Words, Number, Channel, Role or One choice (list) part.
+- **Name a row by** (`id_key`): another part that names the row.
+- Switch it off with `groupSettings: false` in `FEATURES` if the server turns out to drop these.
+
 ## 1.0.0
 
 _First stable version. The Module Maker and builder features from 0.3 to 0.13 are treated as the 1.0 feature set; the script behaves the same as 0.13.0._
