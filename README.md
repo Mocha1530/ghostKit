@@ -1,6 +1,6 @@
 # ghostKit
 
-<img src="assets/icon.png" alt="ghostKit icon" width="64" height="64">
+<img src="https://raw.githubusercontent.com/Mocha1530/ghostKit/refs/heads/main/assets/icon.png" alt="ghostKit icon" width="64" height="64">
 
 Extra controls for the [BotGhost](https://botghost.com) **command builder** and **event builder**. It adds things the dashboard can do but doesn't let you set, and it replaces a few "pick from the list only" fields with fields you can also type into.
 
