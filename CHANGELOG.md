@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.2
+
+_Performance: fewer freezes in the Module Maker settings panels on slower devices._
+
+- When a change touches many part panels (for example renaming one toggle or choice, which every other panel lists in its condition dropdown), ghostKit used to rebuild all of them in one go. It now rebuilds a few at a time, panels you have open first, and carries on a moment later. Nothing is changed about what the panels contain.
+- On an emulated phone (6x slower CPU) with 24 parts: the longest freeze dropped from about 120 ms to about 57 ms, and the number of panel rebuilds fell by about a fifth. Panels further down may take a few extra frames to catch up after a big change.
+
+## 1.4.1
+
+- **Loop-back from buttons.** A button (and a select menu or one of its options) can now connect back to a block further up. They were left out of loop-back by mistake: a click starts a new run at the target, so it can't loop on its own. This also covers buttons inside Components V2 messages. Found with a real template: "Post an introduction" could not go back to the channel check.
+
 ## 1.4.0
 
 _Data Storage: **Duplicate with placeholders** for variables (experimental), and an icon on the builder's Multi-edit button._

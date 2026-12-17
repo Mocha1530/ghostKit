@@ -331,11 +331,14 @@ export function pxSig(parts, a) {
     return out;
   }
 
-export const PXC = { parts: null, n: -1, cls: '' };
+  // Panels are rebuilt a few at a time (about PXC.budget ms per pass, open ones first) so a change that touches many parts,
+  // like renaming a choice that every condition lists, doesn't freeze a slow device. The rest follow on a short timer.
+export const PXC = { parts: null, n: -1, cls: '', budget: 10, timer: 0, wrap: (fn) => fn() };
 
-export function partsTick() {
+export function partsTick(fromTimer) {
     const first = document.getElementById('mm-part-name-0');
     if (!first) { PXC.parts = null; return; }
+    if (PXC.timer && !fromTimer) return; // the rest of an earlier rebuild is already scheduled
     const inputs = document.querySelectorAll('input[id^="mm-part-name-"]');
     const row0 = first.parentElement && first.parentElement.parentElement;
     const ctx = row0 && partsCtx(row0);
@@ -347,6 +350,7 @@ export function partsTick() {
     const cls = first.className.replace(/(^|\s)flex-1(?=\s|$)/g, ' ').replace(/(^|\s)!border-\[#ed4245\]\/70(?=\s|$)/g, ' ').replace(/(^|\s)min-w-0(?=\s|$)/g, ' ').replace(/h-\[32px\]/g, 'h-[34px]');
     const ae = document.activeElement;
     let skipped = false;
+    const stale = [];
     inputs.forEach((inp) => {
       const a = Number(inp.id.slice('mm-part-name-'.length));
       const row = inp.parentElement && inp.parentElement.parentElement;
@@ -356,6 +360,15 @@ export function partsTick() {
       const sig = pxSig(parts, a);
       if (panel && panel.getAttribute('data-gk-sig') === sig) return;
       if (panel && ae && panel.contains(ae) && (ae.tagName === 'TEXTAREA' || (ae.tagName === 'INPUT' && ae.type === 'text'))) { skipped = true; return; }
+      stale.push({ a, row, part, panel, sig });
+    });
+    // panels with something open are the ones being looked at: first
+    if (stale.length > 1) stale.sort((x, y) => (PX.open.has(y.part.key) ? 1 : 0) - (PX.open.has(x.part.key) ? 1 : 0));
+    const t0 = performance.now();
+    let done = 0;
+    for (const w of stale) {
+      if (done > 0 && performance.now() - t0 > PXC.budget) break;
+      const { a, row, part, panel, sig } = w;
       const refresh = (focus) => {
         const c = partsCtx(row);
         const p = c && c.parts[a];
@@ -371,9 +384,12 @@ export function partsTick() {
       next.setAttribute('data-gk-part', '');
       next.setAttribute('data-gk-sig', sig);
       if (panel) panel.replaceWith(next); else row.appendChild(next);
-    });
+      done++;
+    }
+    const deferred = done < stale.length;
     // a skipped (focused) panel is revisited on the next pass
-    PXC.parts = skipped ? null : parts; PXC.n = inputs.length;
+    PXC.parts = skipped || deferred ? null : parts; PXC.n = inputs.length;
+    if (deferred && !PXC.timer) PXC.timer = setTimeout(() => { PXC.timer = 0; try { PXC.wrap(() => partsTick(true)); } catch (err) { console.warn('[ghostKit] part settings', err); } }, 20);
   }
 
   // ---- group settings (experimental) ----

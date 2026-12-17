@@ -11,7 +11,7 @@ import { RI, destroyCard, runIfTick } from '../features/runIf.js';
 import { variableDuplicateTick } from '../features/variableDuplicate.js';
 import { multiEditTick } from '../features/multiEdit.js';
 import { fieldToolsTick } from '../moduleMaker/fieldTools.js';
-import { groupTick, partsTick } from '../moduleMaker/partSettings.js';
+import { PXC, groupTick, partsTick } from '../moduleMaker/partSettings.js';
 
   // Time spent in ghostKit's own passes, readable from the console (ghostKitStats()) to tell whether a slowdown is ours.
 export const STATS = {};
@@ -24,6 +24,8 @@ export function timed(name, fn) {
       st.calls++; st.ms += d; if (d > st.max) st.max = d;
     }
   }
+
+PXC.wrap = (fn) => timed('slice.parts', fn);
 
 export function tickAll() {
     if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); if (FEATURES.groupSettings !== false) timed('tick.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }

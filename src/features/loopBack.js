@@ -4,7 +4,8 @@ import { currentFiber, fiberOf } from '../core/react.js';
 
   // The builder refuses a connection whose target is already somewhere before the source (it would loop). Here
   // such a connection is allowed, as long as it isn't the block itself.
-export const LOOP_NO_SOURCE = new Set(['root', 'error', 'blockGroup', 'button', 'advMessageButton', 'advMessageSelectMenu', 'selectMenuOption']);
+  // Buttons and select menus are fine as a source: a click starts a new run at the target, it can't spin on its own.
+export const LOOP_NO_SOURCE = new Set(['root', 'error', 'blockGroup']);
 
 export const LOOP_TARGET = new Set(['action', 'condition']);
 
