@@ -8,6 +8,8 @@ import { lookupTick } from '../features/lookup.js';
 import { loopTick } from '../features/loopBack.js';
 import { MV, msgVarTick } from '../features/msgVar.js';
 import { RI, destroyCard, runIfTick } from '../features/runIf.js';
+import { variableDuplicateTick } from '../features/variableDuplicate.js';
+import { multiEditTick } from '../features/multiEdit.js';
 import { fieldToolsTick } from '../moduleMaker/fieldTools.js';
 import { groupTick, partsTick } from '../moduleMaker/partSettings.js';
 
@@ -26,6 +28,8 @@ export function timed(name, fn) {
 export function tickAll() {
     if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); if (FEATURES.groupSettings !== false) timed('tick.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
     if (FEATURES.fieldTools !== false) { try { timed('tick.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
+    if (FEATURES.multiEdit !== false) { try { timed('tick.multi', multiEditTick); } catch (err) { console.warn('[ghostKit] multi-edit', err); } }
+    if (FEATURES.variableDuplicate !== false) { try { timed('tick.vardup', variableDuplicateTick); } catch (err) { console.warn('[ghostKit] duplicate variable', err); } }
     try { timed('tick.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
     try { timed('tick.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
     try { timed('tick.loop', loopTick); } catch (err) { console.warn('[ghostKit] loop connections', err); }
@@ -70,6 +74,8 @@ export function boot() {
       try { timed('fast.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
       if (FEATURES.partSettings !== false) { try { timed('fast.parts', partsTick); if (FEATURES.groupSettings !== false) timed('fast.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
       if (FEATURES.fieldTools !== false) { try { timed('fast.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
+      if (FEATURES.multiEdit !== false) { try { timed('fast.multi', multiEditTick); } catch (err) { console.warn('[ghostKit] multi-edit', err); } }
+      if (FEATURES.variableDuplicate !== false) { try { timed('fast.vardup', variableDuplicateTick); } catch (err) { console.warn('[ghostKit] duplicate variable', err); } }
       inFast = false;
     }).observe(document.body, { childList: true, subtree: true });
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

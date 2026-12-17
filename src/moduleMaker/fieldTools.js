@@ -40,7 +40,7 @@ export const FT_CSS = `
 .gk-dupbtn{grid-column:1 / -1}
 `;
 
-function ftStyle() {
+export function ftStyle() {
     pxStyle();
     if (document.getElementById('gk-field-css')) return;
     const st = document.createElement('style'); st.id = 'gk-field-css'; st.textContent = FT_CSS; document.head.appendChild(st);

@@ -20,6 +20,12 @@ Two tools for letting admins create their own panels, each with its own settings
 
 Together: a list "Panels" where admins add a row, and one set of settings per slot that shows only while that slot has a row. The server might ignore the new rule on a custom module; save and reload to check. `fieldTools: false` in `FEATURES` turns both off.
 
+## Builder: Multi-edit (experimental)
+Select two or more blocks and press **Multi-edit** in the toolbar. It lists the text and number settings every selected block has and writes what you type into all of them. `{{number}}` (1, 2, 3 ...) and `{{index}}` (0, 1, 2 ...) count through the selection, left to right then top to bottom. `multiEdit: false` in `FEATURES` turns it off.
+
+## Data Storage: duplicate variables (experimental)
+In a variable's window, **Duplicate with placeholders** makes several copies at once. The name and reference take `{{number}}` (2, 3, 4 ... for the copies) and `{{index}}` (one less). Stored values are not copied. `variableDuplicate: false` in `FEATURES` turns it off.
+
 ## Module Maker: Advanced message block
 
 The Module Maker's block list gets an **Advanced message** block right after Message. Message is the older embed editor (legacy messages only); Advanced message is the editor that does both. The dashboard has it built in but hidden; ghostKit shows it. Switch off with `advancedMessage: false` in `FEATURES`. The other hidden blocks (channels, voice, category, roles, members, Write a message, times, days, dates) are shown in their own groups, and a group's part kind picker lists every kind the dashboard accepts (`partKinds: false` turns that off).

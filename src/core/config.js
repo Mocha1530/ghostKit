@@ -17,6 +17,10 @@ export const FEATURES = {
     groupSettings: true,
     // Module Maker: a "has a card where" Show when option for lists, and Duplicate with {{number}} / {{$index}} placeholders. Experimental.
     fieldTools: true,
+    // Builder: a Multi-edit button in the toolbar that appears when several blocks are selected. Experimental.
+    multiEdit: true,
+    // Data Storage: "Duplicate with placeholders" in the variable window. Experimental.
+    variableDuplicate: true,
     // The server only accepts data storage references for the collection, so the typed Collection / Key field /
     // Value field boxes are switched off for now. The code stays in case that changes.
     lookupReference: false,

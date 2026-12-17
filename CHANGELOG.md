@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0
+
+_Data Storage: **Duplicate with placeholders** for variables (experimental), and an icon on the builder's Multi-edit button._
+
+- Open a variable and press **Duplicate with placeholders** under the dashboard's own Duplicate. Say how many copies and what the original's number is. The name and (optionally) the reference can use `{{number}}` (the original is 1, copies get 2, 3 …) and `{{index}}` (always one less than the number). A reference left empty is made from the name the way the dashboard does it (lower case, up to 32, letters, numbers and _).
+- Copies keep the original's settings and start empty (stored values are not copied), go right below the original in the list, and are checked for clashing references and names over 32 letters before anything is written.
+- Switch it off with `variableDuplicate: false` in `FEATURES`.
+- The Multi-edit button in the builder toolbar now has a pencil icon like the other buttons.
+
+## 1.3.0
+
+_Builder: **Multi-edit** (experimental). Select two or more blocks and a Multi-edit button joins the toolbar, next to Duplicate Blocks._
+
+- The window lists the settings **every selected block has** (same name, same kind of value, text or number; settings inside a block's own object are included as "operation › variable"). Only the ones you type in are changed; everything else is left alone.
+- `{{number}}` counts through the selection, left to right and then top to bottom, starting from the first block (1, 2, 3 …), and `{{index}}` is always one less (0, 1, 2 …). "First block is number" changes the start.
+- A number setting stays a number (a result that isn't a number is refused). The builder's own bookkeeping and `type` / `kind` settings are never offered. A setting that only accepts certain words can break a block if you type something else.
+- Switch it off with `multiEdit: false` in `FEATURES`.
+
 ## 1.2.0
 
 _Module Maker: two experimental tools for settings, made for an admin-side "create your own panels" layout (a list where admins add a panel, and each panel's own settings appear only once it exists). Whether the server keeps the new rule on a custom module is not confirmed yet, so check after saving and reload._
