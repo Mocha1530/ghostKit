@@ -11,6 +11,9 @@ import { RI, destroyCard, runIfTick } from '../features/runIf.js';
 import { variableDuplicateTick } from '../features/variableDuplicate.js';
 import { multiEditTick } from '../features/multiEdit.js';
 import { fieldToolsTick } from '../moduleMaker/fieldTools.js';
+import { moduleIOTick } from '../moduleMaker/moduleIO.js';
+import { settingsTick } from './settings.js';
+import { blockJsonTick } from '../features/blockJson.js';
 import { PXC, groupTick, partsTick } from '../moduleMaker/partSettings.js';
 
   // Time spent in ghostKit's own passes, readable from the console (ghostKitStats()) to tell whether a slowdown is ours.
@@ -30,6 +33,9 @@ PXC.wrap = (fn) => timed('slice.parts', fn);
 export function tickAll() {
     if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); if (FEATURES.groupSettings !== false) timed('tick.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
     if (FEATURES.fieldTools !== false) { try { timed('tick.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
+    try { timed('tick.bj', blockJsonTick); } catch (err) { console.warn('[ghostKit] block json', err); }
+    try { timed('tick.io', moduleIOTick); } catch (err) { console.warn('[ghostKit] export/import', err); }
+    try { settingsTick(); } catch (err) { console.warn('[ghostKit] settings', err); }
     if (FEATURES.multiEdit !== false) { try { timed('tick.multi', multiEditTick); } catch (err) { console.warn('[ghostKit] multi-edit', err); } }
     if (FEATURES.variableDuplicate !== false) { try { timed('tick.vardup', variableDuplicateTick); } catch (err) { console.warn('[ghostKit] duplicate variable', err); } }
     try { timed('tick.else', elseTick); } catch (err) { console.warn('[ghostKit] delete else', err); }
@@ -76,6 +82,8 @@ export function boot() {
       try { timed('fast.json', jsonTick); } catch (err) { console.warn('[ghostKit] JSON editor', err); }
       if (FEATURES.partSettings !== false) { try { timed('fast.parts', partsTick); if (FEATURES.groupSettings !== false) timed('fast.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
       if (FEATURES.fieldTools !== false) { try { timed('fast.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
+      try { timed('fast.bj', blockJsonTick); } catch (err) { console.warn('[ghostKit] block json', err); }
+      try { timed('fast.io', moduleIOTick); } catch (err) { console.warn('[ghostKit] export/import', err); }
       if (FEATURES.multiEdit !== false) { try { timed('fast.multi', multiEditTick); } catch (err) { console.warn('[ghostKit] multi-edit', err); } }
       if (FEATURES.variableDuplicate !== false) { try { timed('fast.vardup', variableDuplicateTick); } catch (err) { console.warn('[ghostKit] duplicate variable', err); } }
       inFast = false;

@@ -1,4 +1,5 @@
-import { currentFiber, fiberOf } from '../core/react.js';
+import { fiberOf, liveFiber, mounted } from '../core/react.js';
+import { toast } from '../core/toast.js';
 import { pxEl, pxStyle } from './partSettings.js';
 
   // Module Maker, settings (fields): two small tools, both experimental.
@@ -30,7 +31,15 @@ export const FT_CSS = `
 .gk-modal label.gk-f>span{font-size:11px;font-weight:600;color:#949ba4}
 .gk-modal .gk-sech{font-size:11px;font-weight:700;color:#949ba4;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
 .gk-modal .gk-note{font-size:11.5px;line-height:1.45;color:#949ba4;margin:0}
-.gk-modal .gk-prev{background:#1e1f22;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:#dbdee1;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.gk-modal .gk-prev{background:#1e1f22;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:#dbdee1;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.gk-prev .gk-pr{padding:3px 0;border-bottom:1px solid #2b2d31}
+.gk-prev .gk-pr:last-child{border-bottom:0}
+.gk-prev .gk-ph{font-weight:700;color:#fff}
+.gk-prev .gk-pl{padding-left:12px;color:#b5bac1}
+.gk-prev .gk-old{color:#ff8a8c;text-decoration:line-through}
+.gk-prev .gk-new{color:#57d28f}
+.gk-prev .gk-same{color:#949ba4}
+.gk-prev .gk-sum{color:#949ba4;margin-bottom:4px}
 .gk-modal .gk-err{font-size:12px;color:#ff8a8c;margin:0}
 .gk-modal footer{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid #3f414780}
 .gk-modal footer button{all:unset;box-sizing:border-box;cursor:pointer;height:34px;padding:0 16px;border-radius:9px;font-size:13px;font-weight:700;display:inline-flex;align-items:center}
@@ -40,6 +49,28 @@ export const FT_CSS = `
 .gk-dupbtn{grid-column:1 / -1}
 `;
 
+  // A before -> after list. rows: [{ head, lines: [{ label, before, after }] }]; a line without `before` is something new,
+  // one whose before equals its after is shown as unchanged.
+export function previewFill(box, summary, rows, empty) {
+    box.textContent = '';
+    if (!rows.length) { box.textContent = empty || 'Nothing to show yet.'; return; }
+    if (summary) box.appendChild(pxEl('div', { class: 'gk-sum', text: summary }));
+    rows.forEach((r) => {
+      const row = pxEl('div', { class: 'gk-pr' }, [pxEl('div', { class: 'gk-ph', text: r.head })]);
+      (r.lines || []).forEach((l) => {
+        const same = l.before !== undefined && String(l.before) === String(l.after);
+        const line = pxEl('div', { class: 'gk-pl' }, [`${l.label}: `]);
+        if (same) line.appendChild(pxEl('span', { class: 'gk-same', text: `${l.after === '' ? '(empty)' : l.after} (no change)` }));
+        else {
+          if (l.before !== undefined) { line.appendChild(pxEl('span', { class: 'gk-old', text: l.before === '' ? '(empty)' : String(l.before) })); line.appendChild(document.createTextNode(' → ')); }
+          line.appendChild(pxEl('span', { class: 'gk-new', text: l.after === '' ? '(empty)' : String(l.after) }));
+        }
+        row.appendChild(line);
+      });
+      box.appendChild(row);
+    });
+  }
+
 export function ftStyle() {
     pxStyle();
     if (document.getElementById('gk-field-css')) return;
@@ -48,25 +79,24 @@ export function ftStyle() {
 
   // The nearest component above this element whose props pass the test.
 export function propsUp(el, test) {
-    let f = fiberOf(el);
+    let f = liveFiber(fiberOf(el));
     for (let i = 0; f && i < 500; i++, f = f.return) {
       if (typeof f.type !== 'function') continue;
-      const cur = currentFiber(f);
-      const p = cur.memoizedProps;
-      if (p && test(p)) return { fiber: cur, props: p };
+      const p = f.memoizedProps;
+      if (p && test(p)) return { fiber: f, props: p };
     }
     return null;
   }
 
   // The setState of the module the dashboard is editing (found by its current value).
-export function moduleSetter(fiber, module) {
-    let f = fiber;
+export function moduleSetter(fiber, module, wantQueue) {
+    let f = liveFiber(fiber);
     for (let i = 0; f && i < 500; i++, f = f.return) {
       if (typeof f.type !== 'function') continue;
-      let h = currentFiber(f).memoizedState;
+      let h = f.memoizedState;
       for (let n = 0; h && n < 100; n++, h = h.next) {
         const q = h.queue;
-        if (q && typeof q.dispatch === 'function' && q.lastRenderedState === module) return q.dispatch;
+        if (q && typeof q.dispatch === 'function' && q.lastRenderedState === module) return wantQueue ? { queue: q, fiber: f } : q.dispatch;
       }
     }
     return null;
@@ -234,9 +264,15 @@ export function openDup(grid) {
       err.textContent = p.errors.join(' ');
       err.style.display = p.errors.length ? '' : 'none';
       go.disabled = !!p.errors.length || !p.copies.length;
-      const show = p.copies.slice(0, 3).map((c) => `#${c.number}  index ${c.index}   ${c.field.label || '(no name)'}${form.id ? `   id ${c.field.id}` : ''}${form.refMode === 'typed' ? `   variable ${c.field.reference}` : ''}${Object.keys(form.rules).length ? `   rules ${(c.field.show.rules || []).filter((_, i) => form.rules[i] !== undefined).map((r) => r.value).join(', ')}` : ''}`);
-      if (p.copies.length > 3) show.push(`…and ${p.copies.length - 3} more`);
-      prev.textContent = p.copies.length ? `The original stays #${form.start}, index ${Number(form.start) - 1}.\n${show.join('\n')}` : 'Nothing to show yet.';
+      previewFill(prev, `The original stays #${form.start}, index ${Number(form.start) - 1}. ${p.copies.length} cop${p.copies.length === 1 ? 'y' : 'ies'} will be added below it.`, p.copies.map((c) => ({
+        head: `#${c.number}  index ${c.index}   ${c.field.label || '(no name)'}`,
+        lines: [
+          form.id ? { label: 'Id', after: c.field.id } : null,
+          form.refMode === 'typed' ? { label: 'Variable', after: c.field.reference } : null,
+          ...FT_TEXT_PROPS.filter(([k]) => k !== 'label' && form[k] !== undefined && typeof c.field[k] === 'string').map(([k, l]) => ({ label: l, before: orig[k], after: c.field[k] })),
+          ...Object.keys(form.rules).map((i) => ({ label: `Rule ${Number(i) + 1} value`, before: rules[i].value === undefined ? '' : rules[i].value, after: c.field.show.rules[i].value })),
+        ].filter(Boolean),
+      })));
     };
     const field = (label, key, opts = {}) => {
       const holder = form;
@@ -263,7 +299,12 @@ export function openDup(grid) {
     body.appendChild(err);
 
     const cancel = pxEl('button', { type: 'button', class: 'gk-cancel', text: 'Cancel', onclick: closeModal });
-    go.addEventListener('click', () => { if (apply(ctx, grid, form, orig)) closeModal(); });
+    go.addEventListener('click', () => {
+      const done = apply(ctx, grid, form, orig);
+      if (!done) return;
+      closeModal();
+      toast('Duplicated.', done.undo);
+    });
     const ov = pxEl('div', { class: 'gk-ov', 'data-gk-dup-modal': '' }, [
       pxEl('div', { class: 'gk-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Duplicate with placeholders' }, [
         pxEl('header', {}, [pxEl('h3', { text: `Duplicate "${orig.label || 'this setting'}"` }), pxEl('p', { class: 'gk-sub', text: `ghostKit, experimental. Copies stay in ${sec && sec.title ? `"${sec.title}"` : 'the same section'}.` })]),
@@ -286,7 +327,9 @@ export function apply(ctx, grid, form, orig) {
     const allFields = module.sections.flatMap((s) => s.fields);
     const p = plan(orig, allFields, form);
     if (p.errors.length || !p.copies.length) return false;
-    const set = moduleSetter(fresh.fiber, module);
+    const owner = moduleSetter(fresh.fiber, module, true);
+    const queue = owner && owner.queue;
+    const set = queue && queue.dispatch;
     if (!set) { const e = document.querySelector('[data-gk-dup-modal] .gk-err'); if (e) { e.style.display = ''; e.textContent = 'ghostKit could not reach the module editor. Reload the page and try again.'; } return false; }
     const vars = fresh.props.newVars || [];
     const oldVar = typeof orig.reference === 'string' && orig.reference.startsWith('new:') ? vars.find((v) => `new:${v.temp}` === orig.reference) : null;
@@ -308,7 +351,20 @@ export function apply(ctx, grid, form, orig) {
         return { ...s, fields };
       }),
     }));
-    return true;
+    return {
+      fields: made,
+      // Takes the copies out again, unless one was changed since (then it stays and is counted).
+      undo: () => {
+        if (!mounted(owner.fiber)) return 'Could not undo: it is closed.';
+        const key = (f) => JSON.stringify([f.element, f.label, f.reference, f.help, f.default, f.text, f.url, f.show]);
+        const was = new Map(made.map((f) => [f.id, key(f)]));
+        let gone = 0, kept = 0;
+        const cur = queue.lastRenderedState;
+        const next = { ...cur, sections: cur.sections.map((s) => ({ ...s, fields: s.fields.filter((f) => { if (!was.has(f.id)) return true; if (key(f) === was.get(f.id)) { gone++; return false; } kept++; return true; }) })) };
+        if (gone) set(next);
+        return kept ? `Undone, except ${kept} you changed.` : 'Undone.';
+      },
+    };
   }
 
 export function dupTick() {

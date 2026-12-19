@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.6.1
+
+_Selectable choices, one Builder group, and new variables on import._
+
+- **Shorter messages.** The messages with Undo now say only what happened ("Duplicated.", "Edited.", "Imported.") and Undo answers "Undone." (or "Undone, except N you changed."). Details stay in the previews.
+- **Selectable choices.** Replace / Add to the end in Block JSON and in Export / Import are now segmented buttons, the same as the part settings, instead of plain radio buttons. "Also use the name and description" is a Yes / No pair.
+- **One Builder group** in the ghostKit settings. Block JSON now sits with Loop back and Multi-edit, and the window groups rows by name so a group can't appear twice.
+- **Export / Import carries the variables the settings use.** Like a command share does with its custom variables: Export writes the full Data Storage variable (name, reference, type, default value, description and every other property as set up) for each variable the settings save into, without the ids of your bot or the module that made it. Import adds the ones the bot doesn't have yet exactly as they are, the same way the command importer does (the bot then needs saving; the toast says so), and leaves a variable alone when the bot already has one with that reference. The preview lists what is added and what already exists, and Undo removes the variables it added (unless you changed them since). A setting that uses `name:key` of an object variable brings the whole variable. Export tells you when a used variable isn't on the bot. A switch in the window turns adding off. Older exports still import.
+- Nothing is made up from setting names any more: variables are only ever the ones from the file. (The "make new variables" option from the first draft of this version was removed.)
+
+## 1.6.0
+
+_Block JSON: copy and import a message in the shape the message block stores._
+
+- A **Block JSON** button next to Copy JSON in both message builders (classic and Components V2). The builders' own Copy / Paste JSON use a Discord-like shape; this one uses what the block itself stores, which is also what a variable holding a message must contain.
+  - Classic: `{ "content", "embeds": [{ title, description, author{name,url,icon_url}, color "#hex", footer, footerIcon, timestamp, image{url}, thumbnail{url}, fields[], timestamp_variable }] }`.
+  - Components V2: `{ "useComponentsV2": true, "componentsV2Data": { "version": 2, "components": [{ id, type, parent_id, data }] } }`. A bare `{ "version": 2, "components": [...] }` is read too.
+  - **Copy** as formatted or compact JSON. **Import** shows what the JSON holds, any warnings and problems (missing parents, duplicate ids, parts in the wrong place, more than 40 parts, section limits), then replaces the message or adds to it (ids that clash are renamed).
+  - The classic import also accepts Discord-style input (a numeric colour, `footer` as an object) and fills in missing keys. The classic import offers Undo.
+  - Buttons and menus are blocks on the canvas, so they aren't copied or imported. Importing a V2 message with Replace removes the current buttons and menus, exactly like the builder's own Paste JSON; the builder's Undo button reverts a V2 import.
+  - Anything that looks like a bot token stops the copy.
+- New feature switch: `blockJson` (also in the ghostKit settings window). Experimental.
+
+## 1.5.0
+
+_Undo, full previews, a settings window, and Export / Import for modules._
+
+- **Undo.** After Duplicate with placeholders (settings and variables), Multi-edit and an Import, a message appears at the bottom with an **Undo** button for 30 seconds. Undo only touches what ghostKit changed: a copy, variable or setting you edited afterwards is left alone and counted in the message. An import is only undone if you haven't changed the module since.
+- **Full before / after previews.** Multi-edit now lists every selected block with each setting as old → new (and "no change" where nothing changes), in a box you can scroll. The duplicate windows for settings and variables list every copy instead of the first few.
+- **ghostKit settings.** A small gear in the bottom-left corner (or **Ctrl+Alt+G**, or `ghostKitSettings()` in the console) opens a window with a switch for every ghostKit feature. What you switch is saved in this browser (`mh.features`) and applies after the page reloads. "Back to defaults" clears it. The gear itself can be switched off; the shortcut still works.
+- **Export / Import for Module Maker.** An **Export / Import** button in the Module Maker header. Export writes the name, description, every section with its settings and the new variables they use, as a file or as copied JSON. Commands, events, ids of the module or bot are not included, and an export that contains something shaped like a bot token is refused. Import checks the JSON (format, ids, 40-letter names, 350 settings) and shows what it holds before doing anything, then either replaces the current settings or adds them after them (ids that clash are renamed and the rules and boxes that point at them follow). Experimental.
+- **Fixed:** opening Duplicate with placeholders a second time on the same setting could read the module as it was before the first one, so ids of copies you had just made looked free, or the copies couldn't be written. ghostKit now always reads the copy of the component that is on screen.
+- New feature switches: `undoToast`, `moduleIO`, `settingsButton`.
+
 ## 1.4.2
 
 _Performance: fewer freezes in the Module Maker settings panels on slower devices._

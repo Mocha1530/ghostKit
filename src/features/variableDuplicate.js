@@ -1,4 +1,6 @@
-import { fill, ftStyle, propsUp } from '../moduleMaker/fieldTools.js';
+import { liveFiber, mounted } from '../core/react.js';
+import { toast } from '../core/toast.js';
+import { fill, ftStyle, previewFill, propsUp } from '../moduleMaker/fieldTools.js';
 import { pxEl } from '../moduleMaker/partSettings.js';
 
   // Data Storage: the variable window gets "Duplicate with placeholders" under the dashboard's own Duplicate. It makes
@@ -73,7 +75,26 @@ export function vdApply(el, orig, form) {
     const at = list.findIndex((v) => v && v.reference === orig.reference);
     list.splice(at < 0 ? list.length : at + 1, 0, ...p.copies.map((c) => c.variable));
     page.props.setBotModule({ module: 'variables', module_data: { ...page.props.variables, variables: list } });
-    return '';
+    return { copies: p.copies.map((c) => c.variable), page };
+  }
+
+  // Takes the copies out again, unless one changed since (then it stays). Reads the list as it is now.
+export function vdUndo(made) {
+    const page = made.page;
+    if (!mounted(page.fiber)) return 'Could not undo: it is closed.';
+    const cur = liveFiber(page.fiber).memoizedProps;
+    if (!cur || !cur.variables || !Array.isArray(cur.variables.variables)) return 'Could not undo.';
+    const key = (v) => JSON.stringify([v.reference, v.name, v.created, v.kind, v.type]);
+    const was = new Map(made.copies.map((v) => [v.reference, key(v)]));
+    let gone = 0, kept = 0;
+    const list = cur.variables.variables.filter((v) => {
+      if (!v || !was.has(v.reference)) return true;
+      if (key(v) === was.get(v.reference)) { gone++; return false; }
+      kept++; return true;
+    });
+    if (gone) cur.setBotModule({ module: 'variables', module_data: { ...cur.variables, variables: list } });
+    if (!gone) return kept ? 'Could not undo: you changed them.' : 'Already gone.';
+    return kept ? `Undone, except ${kept} you changed.` : 'Undone.';
   }
 
 export function vdOpen(el) {
@@ -93,9 +114,10 @@ export function vdOpen(el) {
       err.textContent = pl.errors.join(' ');
       err.style.display = pl.errors.length ? '' : 'none';
       go.disabled = !!pl.errors.length || !pl.copies.length;
-      const lines = pl.copies.slice(0, 4).map((c) => `#${c.number}  index ${c.index}   ${c.variable.name}   {BGVAR_${c.variable.reference}}`);
-      if (pl.copies.length > 4) lines.push(`…and ${pl.copies.length - 4} more`);
-      prev.textContent = pl.copies.length ? `The original stays #${form.start}, index ${Number(form.start) - 1}.\n${lines.join('\n')}` : 'Nothing to show yet.';
+      previewFill(prev, `The original stays #${form.start}, index ${Number(form.start) - 1}. ${pl.copies.length} variable${pl.copies.length === 1 ? '' : 's'} will be added below it.`, pl.copies.map((c) => ({
+        head: `#${c.number}  index ${c.index}   ${c.variable.name}`,
+        lines: [{ label: 'Reference', after: `{BGVAR_${c.variable.reference}}` }].concat(form.description !== undefined ? [{ label: 'Description', before: orig.description, after: c.variable.description }] : []),
+      })));
     };
     const text = (label, key, ph) => pxEl('label', { class: 'gk-f' }, [pxEl('span', { text: label }), pxEl('input', { type: 'text', class: 'gk-in', spellcheck: 'false', value: form[key], placeholder: ph || '', 'data-gk-f': key, oninput: (e) => { form[key] = e.target.value; refresh(); } })]);
     const num = (label, key) => pxEl('label', { class: 'gk-f' }, [pxEl('span', { text: label }), pxEl('input', { type: 'number', class: 'gk-in', min: '1', value: form[key], 'data-gk-f': key, oninput: (e) => { form[key] = e.target.value; refresh(); } })]);
@@ -111,9 +133,10 @@ export function vdOpen(el) {
     body.appendChild(prev);
     body.appendChild(err);
     go.addEventListener('click', () => {
-      const msg = vdApply(el, orig, form);
-      if (msg) { err.textContent = msg; err.style.display = ''; return; }
+      const res = vdApply(el, orig, form);
+      if (typeof res === 'string') { err.textContent = res; err.style.display = ''; return; }
       vdClose();
+      toast('Duplicated.', () => vdUndo(res));
     });
     const ov = pxEl('div', { class: 'gk-ov', 'data-gk-var-modal': '' }, [
       pxEl('div', { class: 'gk-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Duplicate variable with placeholders' }, [

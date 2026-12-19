@@ -1,5 +1,6 @@
 import { findBuilder, isNode, usable } from '../core/react.js';
-import { fill, ftStyle, propsUp } from '../moduleMaker/fieldTools.js';
+import { toast } from '../core/toast.js';
+import { fill, ftStyle, previewFill, propsUp } from '../moduleMaker/fieldTools.js';
 import { pxEl } from '../moduleMaker/partSettings.js';
 
   // Builder: select several blocks and a "Multi-edit" button joins the toolbar. It lists the settings every selected block
@@ -99,9 +100,32 @@ export function mePlan(nodes, props, form) {
           patch[p.path] = num;
         } else patch[p.path] = text;
       });
-      return { node: n, number, index, patch };
+      return { node: n, number, index, patch, before: Object.fromEntries(touched.map((t) => [t.path, t.values[i]])) };
     });
     return { errors: [...new Set(errors)], rows, touched };
+  }
+
+export function getPath(obj, path) {
+    return path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), obj);
+  }
+
+  // Put back what a Multi-edit wrote, but only where the setting still has what ghostKit wrote (so later edits survive).
+export function meUndo(rows) {
+    const b = findBuilder();
+    if (!b) return 'The builder is not open, so there was nothing to undo.';
+    const byId = new Map(rows.map((r) => [String(r.node.id), r]));
+    let back = 0, kept = 0;
+    b.setElements(b.elements.map((e) => {
+      const r = isNode(e) && byId.get(String(e.id));
+      if (!r || !e.data || !e.data.data) return e;
+      let data = e.data.data;
+      Object.keys(r.patch).forEach((path) => {
+        if (getPath(data, path) === r.patch[path]) { data = setPath(data, path, r.before[path]); back++; } else kept++;
+      });
+      return data === e.data.data ? e : { ...e, data: { ...e.data, data } };
+    }));
+    if (typeof b.setBuilderSaveRequired === 'function') b.setBuilderSaveRequired(true);
+    return kept ? `Undone, except ${kept} you changed.` : 'Undone.';
   }
 
 export function meClose() {
@@ -139,9 +163,8 @@ export function meOpen(from) {
       err.textContent = p.errors.join(' ');
       err.style.display = p.errors.length ? '' : 'none';
       go.disabled = !!p.errors.length || !p.touched.length;
-      const lines = p.rows.slice(0, 4).map((r) => `#${r.number}  ${titleOf(r.node)}${p.touched.map((t) => `   ${humanize(t.path)}: ${r.patch[t.path] === undefined ? '' : r.patch[t.path]}`).join('')}`);
-      if (p.rows.length > 4) lines.push(`…and ${p.rows.length - 4} more`);
-      prev.textContent = p.touched.length ? lines.join('\n') : 'Type in a setting to see what each block gets.';
+      const changed = p.rows.filter((r) => p.touched.some((t) => String(r.before[t.path]) !== String(r.patch[t.path])));
+      previewFill(prev, `${changed.length} of ${p.rows.length} blocks change.`, p.touched.length ? p.rows.map((r) => ({ head: `#${r.number}  ${titleOf(r.node)}`, lines: p.touched.map((t) => ({ label: humanize(t.path), before: r.before[t.path], after: r.patch[t.path] === undefined ? '' : r.patch[t.path] })) })) : [], 'Type in a setting to see what each block gets.');
     };
     const body = pxEl('div', { class: 'gk-body' });
     if (nodes.length < 2) body.appendChild(pxEl('p', { class: 'gk-note', text: 'Select two or more blocks first.' }));
@@ -162,7 +185,13 @@ export function meOpen(from) {
       body.appendChild(prev);
       body.appendChild(err);
     }
-    go.addEventListener('click', () => { const p = mePlan(nodes, props, form); if (!p.errors.length && meApply(p.rows)) meClose(); });
+    go.addEventListener('click', () => {
+      const p = mePlan(nodes, props, form);
+      if (p.errors.length || !meApply(p.rows)) return;
+      meClose();
+      const n = p.rows.filter((r) => p.touched.some((t) => String(r.before[t.path]) !== String(r.patch[t.path]))).length;
+      toast('Edited.', () => meUndo(p.rows));
+    });
     const footer = pxEl('footer', {}, [pxEl('button', { type: 'button', class: 'gk-cancel', text: 'Cancel', onclick: meClose })]);
     if (props.length) footer.appendChild(go);
     const names = nodes.slice(0, 4).map(titleOf).join(', ') + (nodes.length > 4 ? `, …` : '');

@@ -16,6 +16,28 @@ export function currentFiber(f) {
     return f.alternate || f;
   }
 
+  // The copy of this fiber in the tree that is on screen. A DOM node can point at the older copy, and an older copy's
+  // `return` can still point at the new parent, so currentFiber() above can miss. This one walks down from the root's
+  // current fiber, matching each step by identity (itself or its alternate). Falls back to currentFiber().
+export function liveFiber(f) {
+    if (!f) return f;
+    const chain = [];
+    let top = f;
+    for (let i = 0; i < 4000; i++) { chain.push(top); if (!top.return) break; top = top.return; }
+    top = chain[chain.length - 1];
+    const root = top.stateNode && top.stateNode.current;
+    if (!root) return currentFiber(f);
+    let cur = root;
+    for (let i = chain.length - 2; i >= 0; i--) {
+      const want = chain[i];
+      let c = cur.child, n = 0;
+      while (c && c !== want && c.alternate !== want && n++ < 100000) c = c.sibling;
+      if (!c) return currentFiber(f);
+      cur = c;
+    }
+    return cur;
+  }
+
   // The builder component receives { elements, setElements, selected, ... } as props.
 export function findBuilder() {
     const el = document.querySelector('.react-flow') || document.querySelector('[class*="react-flow"]');
@@ -110,4 +132,13 @@ export function writeOpWhere(id, list) {
 export function selectedNode(b) {
     const sel = b.selected != null && typeof b.selected !== 'object' ? String(b.selected) : domSelectedId();
     return sel ? b.elements.find((e) => isNode(e) && String(e.id) === sel) : null;
+  }
+
+  // Is this component still on the page? (its first element is still attached)
+export function mounted(fiber) {
+    let f = fiber && liveFiber(fiber);
+    for (let i = 0; f && i < 300; i++, f = f.child) {
+      if (f.tag === 5) return !!(f.stateNode && f.stateNode.isConnected);
+    }
+    return false;
   }

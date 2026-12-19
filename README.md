@@ -1,6 +1,6 @@
 # ghostKit
 
-<img src="https://raw.githubusercontent.com/Mocha1530/ghostKit/refs/heads/main/assets/icon.png" alt="ghostKit icon" width="64" height="64">
+<img src="assets/icon.png" alt="ghostKit icon" width="64" height="64">
 
 Extra controls for the [BotGhost](https://botghost.com) **command builder** and **event builder**. It adds things the dashboard can do but doesn't let you set, and it replaces a few "pick from the list only" fields with fields you can also type into.
 
@@ -25,6 +25,18 @@ Select two or more blocks and press **Multi-edit** in the toolbar. It lists the 
 
 ## Data Storage: duplicate variables (experimental)
 In a variable's window, **Duplicate with placeholders** makes several copies at once. The name and reference take `{{number}}` (2, 3, 4 ... for the copies) and `{{index}}` (one less). Stored values are not copied. `variableDuplicate: false` in `FEATURES` turns it off.
+
+## Module Maker: Export / Import (experimental)
+
+An **Export / Import** button in the Module Maker header saves a module's name, description and sections (with the new variables they use) as JSON, as a file or copied, and loads such JSON back. Import shows what the JSON holds first, then replaces the current settings or adds them after them, renaming ids that clash. The variables the settings use travel with the file (full Data Storage definition: name, reference, default value, and so on) and are added to the bot on import if it doesn't have them, like a command share. The bot is then saved with the dashboard's own Save button, because a module can only be saved once its variables are. Commands, events and ids of the module or bot are never exported, and an export that looks like it holds a bot token is refused.
+
+## Message builders: Block JSON (experimental)
+
+A **Block JSON** button next to Copy JSON in the classic and the Components V2 message builders copies and reads the message in the shape the message block stores (and a variable holding a message needs), instead of the Discord-like shape of the builders' own Copy / Paste JSON. Import previews what it holds and checks it first. Buttons and menus are canvas blocks and aren't included. `blockJson: false` in `FEATURES` (or the ghostKit settings window) turns it off.
+
+## Undo, previews and settings
+
+After Duplicate with placeholders, Multi-edit and Import, a message with **Undo** shows for 30 seconds. Their windows preview every change (old → new) before you apply it. A gear in the bottom-left corner (or **Ctrl+Alt+G**) opens ghostKit's settings, where each feature can be switched off. Changes are saved in this browser and apply after a reload.
 
 ## Module Maker: Advanced message block
 

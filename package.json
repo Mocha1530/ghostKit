@@ -1,6 +1,6 @@
 {
   "name": "ghostkit",
-  "version": "1.4.2",
+  "version": "1.6.1",
   "description": "Userscript with extras for the BotGhost dashboard",
   "private": true,
   "type": "module",

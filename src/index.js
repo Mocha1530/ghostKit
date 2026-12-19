@@ -5,6 +5,9 @@ import { STATS, boot } from './core/loop.js';
 import { HOOK } from './core/pushHook.js';
 import { findBuilder, isNode, writeRunIf } from './core/react.js';
 import { normalize } from './features/runIfModel.js';
+import { settingsKeys } from './core/settings.js';
+
+settingsKeys();
 
 window.ghostKitStats = (reset) => {
     const out = Object.fromEntries(Object.entries(STATS).map(([k, v]) => [k, { calls: v.calls, totalMs: Math.round(v.ms), avgMs: +(v.ms / Math.max(1, v.calls)).toFixed(2), maxMs: +v.max.toFixed(1) }]));
