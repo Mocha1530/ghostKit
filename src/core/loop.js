@@ -8,11 +8,13 @@ import { lookupTick } from '../features/lookup.js';
 import { loopTick } from '../features/loopBack.js';
 import { MV, msgVarTick } from '../features/msgVar.js';
 import { RI, destroyCard, runIfTick } from '../features/runIf.js';
+import { markTick } from '../features/mark.js';
 import { variableDuplicateTick } from '../features/variableDuplicate.js';
 import { multiEditTick } from '../features/multiEdit.js';
 import { fieldToolsTick } from '../moduleMaker/fieldTools.js';
 import { moduleIOTick } from '../moduleMaker/moduleIO.js';
 import { settingsTick } from './settings.js';
+import { formBodyTick } from '../features/formBody.js';
 import { blockJsonTick } from '../features/blockJson.js';
 import { PXC, groupTick, partsTick } from '../moduleMaker/partSettings.js';
 
@@ -33,6 +35,7 @@ PXC.wrap = (fn) => timed('slice.parts', fn);
 export function tickAll() {
     if (FEATURES.partSettings !== false) { try { timed('tick.parts', partsTick); if (FEATURES.groupSettings !== false) timed('tick.group', groupTick); } catch (err) { console.warn('[ghostKit] part settings', err); } }
     if (FEATURES.fieldTools !== false) { try { timed('tick.fields', fieldToolsTick); } catch (err) { console.warn('[ghostKit] field tools', err); } }
+    try { timed('tick.form', formBodyTick); } catch (err) { console.warn('[ghostKit] form body', err); }
     try { timed('tick.bj', blockJsonTick); } catch (err) { console.warn('[ghostKit] block json', err); }
     try { timed('tick.io', moduleIOTick); } catch (err) { console.warn('[ghostKit] export/import', err); }
     try { settingsTick(); } catch (err) { console.warn('[ghostKit] settings', err); }
@@ -44,6 +47,7 @@ export function tickAll() {
     const props = document.getElementById('command-builder-properties');
     if (!props) {
       if (RI.card) destroyCard();
+      try { markTick(null, null); } catch (err) { /* ignore */ }
       if (MV.field) { MV.field.destroy(); MV.field = null; }
       if (FL.box) flRemove();
       return;
@@ -54,6 +58,7 @@ export function tickAll() {
     const node = selectedNode(b);
     const grid = props.querySelector('[role="group"][aria-label="Block options"] .grid');
     try { runIfTick(b, node, grid); } catch (err) { console.warn('[ghostKit] Run if', err); }
+    try { markTick(node, grid, props); } catch (err) { console.warn('[ghostKit] mark', err); }
     try { msgVarTick(b, node, props); } catch (err) { console.warn('[ghostKit] message variable', err); }
     if (FEATURES.lookupReference) {
       try { lookupTick(b, node, props); } catch (err) { console.warn('[ghostKit] lookup table', err); }

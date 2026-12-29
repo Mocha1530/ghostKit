@@ -29,6 +29,8 @@ export const FEATURES = {
     settingsButton: true,
     // Both message builders: a Block JSON window that copies and reads the shape the message block stores. Experimental.
     blockJson: true,
+    // API request block: a Form view for the raw body that writes a multipart/form-data body (curl -F style). Experimental.
+    formBody: true,
     // The server only accepts data storage references for the collection, so the typed Collection / Key field /
     // Value field boxes are switched off for now. The code stays in case that changes.
     lookupReference: false,
@@ -40,6 +42,7 @@ export const FEATURES_KEY = 'mh.features';
 export const FEATURE_INFO = [
     { group: 'Builder', key: 'loopBack', label: 'Loop back', desc: 'Let a block connect back to an earlier one.' },
     { group: 'Builder', key: 'multiEdit', label: 'Multi-edit', desc: 'A toolbar button to change a setting in several selected blocks at once.' },
+    { group: 'Builder', key: 'formBody', label: 'Form body for API requests', desc: 'A Form view in the API block\'s raw body that writes a multipart/form-data body.' },
     { group: 'Builder', key: 'blockJson', label: 'Block JSON for messages', desc: 'Copy and import a message in the shape the block stores, in both message builders.' },
     { group: 'Module Maker', key: 'advancedMessage', label: 'Advanced message block', desc: 'Show the hidden message block in the block list.' },
     { group: 'Module Maker', key: 'partKinds', label: 'All part kinds', desc: 'Every part kind the dashboard accepts, in a group\'s kind picker.' },

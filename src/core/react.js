@@ -67,6 +67,17 @@ export function usable(node) {
     return node && node.data && node.data.data && typeof node.data.data === 'object' && !SKIP.has(node.type);
   }
 
+  // The mark: node_options.ghostKit = ['Run if', …]. node_options is the block's title/description area, which the
+  // builder keeps through save and load (it only drops icon, requriements and, for actions, label there). A block without a
+  // node_options object is left unmarked, because the builder treats such a block as one saved without its settings.
+export function markEl(e, feature) {
+    const no = e && e.data && e.data.node_options;
+    if (!no || typeof no !== 'object' || Array.isArray(no)) return e;
+    const cur = Array.isArray(no.ghostKit) ? no.ghostKit : [];
+    if (cur.includes(feature)) return e;
+    return { ...e, data: { ...e.data, node_options: { ...no, ghostKit: [...cur, feature] } } };
+  }
+
   // Same pattern the builder itself uses to replace a block's data.
 export function writeRunIf(id, list) {
     const b = findBuilder();
@@ -77,7 +88,7 @@ export function writeRunIf(id, list) {
     if (list.length) data.run_if = list;
     else delete data.run_if;
     try {
-      b.setElements(b.elements.map((e) => (e === node ? { ...e, data: { ...e.data, data } } : e)));
+      b.setElements(b.elements.map((e) => (e === node ? (list.length ? markEl : (x) => x)({ ...e, data: { ...e.data, data } }, 'Run if') : e)));
     } catch (err) {
       if (typeof b.updateElementData !== 'function') throw err;
       b.updateElementData({ data, id: node.id });
@@ -94,7 +105,7 @@ export function writeField(id, key, value) {
     if (!usable(node)) return false;
     const data = { ...node.data.data };
     if (value === '' || value == null) delete data[key]; else data[key] = value;
-    b.setElements(b.elements.map((e) => (e === node ? { ...e, data: { ...e.data, data } } : e)));
+    b.setElements(b.elements.map((e) => (e === node ? markEl({ ...e, data: { ...e.data, data } }, 'Message variable') : e)));
     if (typeof b.setBuilderSaveRequired === 'function') b.setBuilderSaveRequired(true);
     return true;
   }
@@ -110,7 +121,7 @@ export function writeOpField(id, key, value) {
     // An empty table_reference would flip the block back to "Typed rows"; the builder itself uses a space there.
     if (key === 'table_reference' && value === '') value = ' ';
     target[key] = value;
-    b.setElements(b.elements.map((e) => (e === node ? { ...e, data: { ...e.data, data } } : e)));
+    b.setElements(b.elements.map((e) => (e === node ? markEl({ ...e, data: { ...e.data, data } }, 'Lookup table') : e)));
     if (typeof b.setBuilderSaveRequired === 'function') b.setBuilderSaveRequired(true);
     return true;
   }
@@ -124,7 +135,7 @@ export function writeOpWhere(id, list) {
     const data = { ...node.data.data };
     const target = data.operation && typeof data.operation === 'object' ? (data.operation = { ...data.operation }) : data;
     if (list.length) target.only_where = list; else delete target.only_where;
-    b.setElements(b.elements.map((e) => (e === node ? { ...e, data: { ...e.data, data } } : e)));
+    b.setElements(b.elements.map((e) => (e === node ? markEl({ ...e, data: { ...e.data, data } }, 'Lookup table') : e)));
     if (typeof b.setBuilderSaveRequired === 'function') b.setBuilderSaveRequired(true);
     return true;
   }

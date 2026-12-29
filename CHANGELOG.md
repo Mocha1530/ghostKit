@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.8.0
+
+_Form bodies for API requests._
+
+- **Form view for the API block.** In Request Body > Raw, a **Text / Form (multipart)** switch appears. In Form view you add fields as name and value, like `curl -F name=value`, and ghostKit writes the multipart text and sets the `Content-Type: multipart/form-data; boundary=...` header for you. The block stores it as an ordinary raw text body (`text/plain`), so there is nothing new for the dashboard to accept or drop on save; when the block is opened again, the fields are read back from that text. Each field also has a **Type** (its own `Content-Type`, like `curl -F 'data=...;type=application/json'`; leave it empty for none, or pick or type any type), and the value gets a full-width box. The view uses the API editor's own look (the Key-Value rows, red delete badge, switch and Add button), and each value box is the dashboard's variable field, with its `{ }` picker and `{` autocomplete. In Form view, the JSON help line and **Validate JSON** button under the box are hidden. Plain text only: no files. A body that holds a file part or anything else that isn't a simple form is shown as text and left alone. Nothing is written until you type a field, so switching to Form doesn't erase an existing text body until then. Values can hold `{variables}` and several lines. Edited blocks get the "Modified with ghostKit" note. Turn it off with `formBody` in the settings window.
+
+## 1.7.1
+
+_Block colour in Multi-edit, the note on buttons, and the windows on phones._
+
+- **Note on every block.** Blocks whose panel has no Block options section (buttons, for one) now show "Modified with ghostKit" at the end of the scrolling settings, above the Delete Block bar.
+- **Block colour in Multi-edit.** A colour row (Keep, None and the builder's eight colours) sets the canvas colour of all selected blocks. It writes `block_colour` on the block, the same key the builder's own Colour option uses; None removes it; Undo puts back what was there. It works even when the blocks share no text setting.
+- **Windows on phones.** ghostKit's windows follow the visible screen height (so the browser's address bar no longer cuts them off), use less padding, and keep the preview pinned just above the buttons with a visible border and room for a few lines.
+
+## 1.7.0
+
+_A mark on changed blocks, and more settings in Multi-edit._
+
+- **"Modified with ghostKit" note.** When ghostKit writes to a block (Run if, Multi-edit, message variable, lookup table and its filters), it adds `ghostKit: [...]` to the block's `node_options`, the same place the builder keeps the block's title and description. The builder keeps those through save and load, so the mark stays; a small "Modified with ghostKit" line (hover for what changed it) then shows at the bottom of the block's options. Blocks without a `node_options` object are left unmarked, because the builder treats those as blocks saved without their settings. Copy and paste carries the mark along.
+- **Multi-edit lists more settings.** It no longer lists only the settings every selected block has filled in. When the selected blocks are all the same kind, it also offers, under "Other settings of this kind of block", settings only some of them have ("set on 2 of 3") and settings that other blocks of that kind in the same builder have. Typing one adds it to every selected block, and Undo removes it again from the blocks that didn't have it. The dashboard keeps no list of what a block can hold (each form is written by hand), so a setting nobody has filled in anywhere can't be offered. Mixed kinds still show the shared settings only, and only text and number settings are offered.
+
 ## 1.6.1
 
 _Selectable choices, one Builder group, and new variables on import._

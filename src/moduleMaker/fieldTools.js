@@ -20,8 +20,8 @@ export const FT_CSS = `
 .gk-rule .gk-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .gk-rule .gk-row>*{flex:1 1 130px}
 .gk-rule .gk-tag,.gk-modal .gk-tag{font-size:10px;font-weight:700;color:#949ba4;text-transform:uppercase;letter-spacing:.04em}
-.gk-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px}
-.gk-modal{background:#2b2d31;color:#fff;border-radius:14px;width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}
+.gk-ov{position:fixed;inset:0;height:100vh;height:100dvh;box-sizing:border-box;z-index:2147483000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:8px}
+.gk-modal{background:#2b2d31;color:#fff;border-radius:14px;width:min(560px,100%);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);font-family:inherit}
 .gk-modal header{padding:16px 18px 6px}
 .gk-modal h3{margin:0;font-size:16px;font-weight:700}
 .gk-modal .gk-sub{margin:4px 0 0;font-size:12px;line-height:1.45;color:#b5bac1}
@@ -31,7 +31,7 @@ export const FT_CSS = `
 .gk-modal label.gk-f>span{font-size:11px;font-weight:600;color:#949ba4}
 .gk-modal .gk-sech{font-size:11px;font-weight:700;color:#949ba4;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
 .gk-modal .gk-note{font-size:11.5px;line-height:1.45;color:#949ba4;margin:0}
-.gk-modal .gk-prev{background:#1e1f22;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:#dbdee1;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.gk-modal .gk-prev{position:sticky;bottom:0;z-index:1;box-shadow:0 -6px 8px -4px #2b2d31;border:1px solid #3f4147;background:#1e1f22;border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.6;color:#dbdee1;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:min(240px,30dvh);min-height:72px;overflow:auto;flex:none}
 .gk-prev .gk-pr{padding:3px 0;border-bottom:1px solid #2b2d31}
 .gk-prev .gk-pr:last-child{border-bottom:0}
 .gk-prev .gk-ph{font-weight:700;color:#fff}

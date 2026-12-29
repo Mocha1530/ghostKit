@@ -149,6 +149,7 @@ export function makeField(slot, opts) {
           value: opts.value,
           needed: !!opts.needed,
           options: slashOptionsAbove(slot),
+          multiline: opts.multiline || undefined,
           onChange,
         });
       tree = R.createElement(dash.Boundary, { onFail: () => setTimeout(() => { if (!ctl.destroyed) buildNative(); }, 0) }, tree);
@@ -162,8 +163,8 @@ export function makeField(slot, opts) {
       slot.innerHTML = '';
       const wrap = el('div', 'relative min-w-0');
       if (opts.label) wrap.appendChild(el('div', LABEL_CLS, '<span class="min-w-0 truncate">' + esc(opts.label) + '</span><span data-needed></span>'));
-      const input = el('input', INPUT_CLS);
-      input.type = 'text';
+      const input = el(opts.multiline ? 'textarea' : 'input', INPUT_CLS);
+      if (opts.multiline) input.rows = 3; else input.type = 'text';
       input.placeholder = opts.placeholder || '';
       input.setAttribute('aria-label', opts.ariaLabel || opts.label || 'Value');
       input.value = opts.value == null ? '' : String(opts.value);

@@ -20,8 +20,11 @@ Two tools for letting admins create their own panels, each with its own settings
 
 Together: a list "Panels" where admins add a row, and one set of settings per slot that shows only while that slot has a row. The server might ignore the new rule on a custom module; save and reload to check. `fieldTools: false` in `FEATURES` turns both off.
 
+## API block: Form body (experimental)
+In the API block's Request Body > Raw, a **Form (multipart)** switch lets you add `name` / `value` fields (like `curl -F`). ghostKit writes the multipart text into the raw body and sets the Content-Type header with its boundary. Text only, no files. `formBody: false` in `FEATURES` turns it off.
+
 ## Builder: Multi-edit (experimental)
-Select two or more blocks and press **Multi-edit** in the toolbar. It lists the text and number settings every selected block has and writes what you type into all of them. `{{number}}` (1, 2, 3 ...) and `{{index}}` (0, 1, 2 ...) count through the selection, left to right then top to bottom. `multiEdit: false` in `FEATURES` turns it off.
+Select two or more blocks and press **Multi-edit** in the toolbar. It lists the text and number settings every selected block has and writes what you type into all of them. `{{number}}` (1, 2, 3 ...) and `{{index}}` (0, 1, 2 ...) count through the selection, left to right then top to bottom. `multiEdit: false` in `FEATURES` turns it off. A colour row sets the block colour of all of them at once.
 
 ## Data Storage: duplicate variables (experimental)
 In a variable's window, **Duplicate with placeholders** makes several copies at once. The name and reference take `{{number}}` (2, 3, 4 ... for the copies) and `{{index}}` (one less). Stored values are not copied. `variableDuplicate: false` in `FEATURES` turns it off.
@@ -132,3 +135,7 @@ This writes `dist/ghostkit.user.js` (minified) and `dist/ghostkit.readable.user.
 1. Change `version` in `package.json` and add a `## x.y.z` entry to `CHANGELOG.md`.
 2. Commit, then tag it: `git tag vx.y.z && git push origin main vx.y.z`.
 3. The release workflow checks that the tag matches `package.json`, builds, and attaches both files to a GitHub Release. Installed copies update from there.
+
+## Modified-by-ghostKit mark
+
+Blocks ghostKit has written to carry `node_options.ghostKit` (a list of what changed them) and show a small "Modified with ghostKit" line in their options. It lives next to the block's title, which the builder saves and loads with the block.
